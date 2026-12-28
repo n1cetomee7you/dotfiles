@@ -28,20 +28,22 @@ zstyle ":completion:*" special-dirs true
 zstyle ":completion:*" squeeze-slashes true
 zstyle ":completion:*" file-sort change
 
-fpath=("${ZDOTDIR}/tabtab" "${fpath[@]}")
-if [[ -d "${ZPLUGDIR}/zsh-completions/src" ]]; then
-  fpath=("${ZPLUGDIR}/zsh-completions/src" "${fpath[@]}")
-fi
+fpath=("${ZCOMPDIR}" "${ZDOTDIR}/tabtab" "${fpath[@]}")
 
-_zcomp docker
-_zcomp mise
-_zcomp pnpm
+ZCOMP_GENERATOR_ARGS[glab]='completion -s zsh'
+
+for cmd in docker mise pnpm glab; do
+  if command -v "${cmd}" >/dev/null 2>&1; then
+    _zcomp "${cmd}"
+  fi
+done
 
 autoload -Uz compinit
 zmodload zsh/stat
 zmodload zsh/datetime
 
-_ZCOMPDUMP="${ZDOTDIR:-$HOME}/.zcompdump"
+mkdir -p "${ZCACHE_DIR}"
+_ZCOMPDUMP="${ZCACHE_DIR}/.zcompdump-${ZSH_VERSION}"
 
 if [[ ! -f "${_ZCOMPDUMP}" ]] ||
   ((EPOCHSECONDS - $(zstat +mtime "${_ZCOMPDUMP}") >= 86400)); then

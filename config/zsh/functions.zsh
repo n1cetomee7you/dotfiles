@@ -1,10 +1,14 @@
-ZPLUGDIR="${ZPLUGDIR:-$XDG_DATA_HOME/zsh}"
-ZCOMPDIR="${ZDOTDIR}/tabtab"
+ZPLUGDIR="${ZPLUGDIR:-${XDG_DATA_HOME:-$HOME/.local/share}/zsh}"
+ZCACHE_DIR="${ZCACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}"
+ZCOMPDIR="${ZCOMPDIR:-${ZCACHE_DIR}/completions}"
+typeset -gA _ZPLUG_LOADED
+typeset -gA ZCOMP_GENERATOR_ARGS
 
 _zplug() {
-  mkdir -p "${ZPLUGDIR}" || return 1
+  local input="${1:-}"
+  local repo name dest entry
 
-  case "$1" in
+  case "${input}" in
   "")
     _zplug_usage
     return 1
@@ -16,7 +20,7 @@ _zplug() {
       [[ -d "${plugin}/.git" || -f "${plugin}/.git" ]] || continue
       found=1
 
-      local name="${plugin:t}"
+      name="${plugin:t}"
       echo "Updating plugin: ${name}..."
 
       if git -C "${plugin}" pull --quiet --ff-only --recurse-submodules; then
@@ -31,24 +35,19 @@ _zplug() {
     ((found)) || echo "No plugins found."
     ;;
   *)
-    local input="$1"
-    [[ -z "${input}" ]] && return 1
+    repo="${input}"
+    name="${input:t:r}"
+    dest="${ZPLUGDIR}/${name}"
 
-    local repo="${input}"
-    local name="${input:t:r}"
-    local dest="${ZPLUGDIR}/${name}"
-
-    if [[ "${input}" =~ '^(https?|git|ssh)://' ]] || [[ "${input}" == *@*:* ]]; then
-      :
-    else
+    if [[ ! "${input}" =~ '^(https?|git|ssh)://' && "${input}" != *@*:* ]]; then
       repo="https://github.com/${repo}.git"
     fi
 
+    mkdir -p "${ZPLUGDIR}" || return 1
+
     if [[ ! -d "${dest}" ]]; then
       echo "Downloading plugin $name..."
-
-      local -a clone_cmd=(git clone --quiet --depth 1)
-      if "${clone_cmd[@]}" "${repo}" "${dest}"; then
+      if git clone --quiet --depth 1 "${repo}" "${dest}"; then
         echo "Plugin installed: ${name}"
       else
         local exit_code=$?
@@ -57,10 +56,17 @@ _zplug() {
       fi
     fi
 
+    if [[ -d "${dest}/src" ]]; then
+      fpath=("${dest}/src" "${fpath[@]}")
+      return 0
+    fi
+
     for entry in "${dest}/${name}.plugin.zsh" "${dest}/${name}.zsh" "${dest}/init.zsh"; do
       if [[ -f "${entry}" ]]; then
-        source "$entry"
-        return $?
+        [[ -n "${_ZPLUG_LOADED[$dest]-}" ]] && return 0
+        source "$entry" || return $?
+        _ZPLUG_LOADED[$dest]=1
+        return 0
       fi
     done
 
@@ -92,42 +98,49 @@ EOF
 }
 
 _zcomp() {
-  mkdir -p "${ZCOMPDIR}" || return 1
+  local action="${1:-}"
+  local cmd file status
 
-  case "$1" in
+  case "${action}" in
   "")
     _zcomp_usage
     return 1
     ;;
   update)
-    if [[ -n "$2" ]]; then
-      echo "Updating completion: $2..."
+    if (($# > 2)); then
+      _zcomp_usage
+      return 2
+    fi
+
+    if (($# == 2)); then
       _zcomp_generate "$2"
       return $?
     fi
 
-    local status=0
+    status=0
     for file in "${ZCOMPDIR}"/_*(N); do
       [[ -f "${file}" ]] || continue
 
-      local cmd="${file:t}"
+      cmd="${file:t}"
       cmd="${cmd#_}"
-
-      echo "Updating completion: ${cmd}..."
       _zcomp_generate "${cmd}" || status=1
     done
 
     return "${status}"
     ;;
   *)
-    local cmd="$1"
-    local file="${ZCOMPDIR}/_${cmd}"
+    if (($# > 1)); then
+      _zcomp_usage
+      return 2
+    fi
 
-    if [[ -f "${file}" ]]; then
+    cmd="${action}"
+    file="${ZCOMPDIR}/_${cmd}"
+
+    if [[ -f "${file}" || -f "${ZDOTDIR}/tabtab/_${cmd}" ]]; then
       return 0
     fi
 
-    echo "Generating completion: ${cmd}..."
     _zcomp_generate "${cmd}"
     ;;
   esac
@@ -157,21 +170,28 @@ EOF
 _zcomp_generate() {
   local cmd="$1"
   local output="${ZCOMPDIR}/_${cmd}"
-  local tmp="${output}.tmp.$$"
+  local tmp
+  local -a args
 
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "Command not found: ${cmd}" >&2
     return 127
   fi
 
-  if "$cmd" completion zsh >"$tmp" 2>/dev/null && [[ -s "$tmp" ]]; then
-    if mv -f "$tmp" "$output"; then
-      echo "Completion generated: ${cmd}"
-      return 0
-    fi
+  if [[ -n "${ZCOMP_GENERATOR_ARGS[$cmd]-}" ]]; then
+    args=("${(@z)ZCOMP_GENERATOR_ARGS[$cmd]}")
+  else
+    args=(completion zsh)
+  fi
+
+  mkdir -p "${ZCOMPDIR}" || return 1
+  tmp="$(mktemp "${output}.tmp.XXXXXX")" || return 1
+
+  if "$cmd" "${args[@]}" >"$tmp" 2>/dev/null && [[ -s "$tmp" ]] && mv -f "$tmp" "$output"; then
+    return 0
   fi
 
   rm -f "$tmp"
-  echo "Failed to generate completion: ${cmd}" >&2
+  echo "Failed to generate completion for ${cmd}." >&2
   return 1
 }

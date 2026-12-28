@@ -1,7 +1,8 @@
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
-export PNPM_HOME="${HOME}/.local/share/pnpm"
+export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME}/pnpm}"
 export PATH="${HOME}/.local/bin:${HOME}/.docker/bin:${PNPM_HOME}/bin:${PATH}"
 
 export EDITOR="nvim"

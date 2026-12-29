@@ -1,3 +1,126 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = true
+command_timeout = 300
+
+palette = "catppuccin_frappe"
+
+format = """
+$username\
+$directory\
+$fill\
+$git_branch\
+$git_status\
+$c\
+$golang\
+$java\
+$kotlin\
+$nodejs\
+$python\
+$rust\
+$docker_context\
+$time\
+$line_break\
+$character"""
+
+[fill]
+symbol = " "
+style = "surface1"
+
+[character]
+success_symbol = "[](bold green)"
+error_symbol = "[](bold red)"
+vimcmd_symbol = "[](bold mauve)"
+
+[username]
+show_always = true
+aliases = {"root" = "", "tryeverything" = "󰋑", "chroot" = "󰽰"}
+style_user = "bold rosewater"
+style_root = "bold red"
+format = '[$user ]($style)'
+disabled = false
+
+[directory]
+read_only = " 󰌾"
+style = "bold flamingo"
+format = '[$path]($style)[$read_only](red) '
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = " "
+style = "bold pink"
+format = 'on [$symbol$branch]($style) '
+
+[git_commit]
+tag_symbol = '  '
+
+[git_status]
+style = "red"
+format = '([$all_status$ahead_behind]($style) )'
+
+[c]
+style = "mauve"
+format = 'via [c/c++@$version]($style)'
+
+[golang]
+style = "sky"
+format = 'via [go@$version]($style)'
+
+[java]
+style = "peach"
+format = 'via [java@$version]($style)'
+
+[kotlin]
+style = "lavender"
+format = 'via [kt@$version]($style)'
+
+[nodejs]
+style = "green"
+format = 'via [node@$version ](italic $style)'
+
+[python]
+style = "yellow"
+format = 'via [py@$version]($style)'
+
+[rust]
+style = "peach"
+format = 'via [rust@$version]($style)'
+
+[swift]
+style = "peach"
+format = 'via [swift@$version]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "maroon"
+format = 'at [$time]($style)'
+
+[palettes.catppuccin_frappe]
+rosewater = "#f2d5cf"
+flamingo = "#eebebe"
+pink = "#f4b8e4"
+mauve = "#ca9ee6"
+red = "#e78284"
+maroon = "#ea999c"
+peach = "#ef9f76"
+yellow = "#e5c890"
+green = "#a6d189"
+teal = "#81c8be"
+sky = "#99d1db"
+sapphire = "#85c1dc"
+blue = "#f2d5cf"
+lavender = "#babbf1"
+text = "#c6d0f5"
+subtext1 = "#b5bfe2"
+subtext0 = "#a5adce"
+overlay2 = "#949cbb"
+overlay1 = "#838ba7"
+overlay0 = "#737994"
+surface2 = "#626880"
+surface1 = "#51576d"
+surface0 = "#414559"
+base = "#303446"
+mantle = "#292c3c"
+crust = "#232634"

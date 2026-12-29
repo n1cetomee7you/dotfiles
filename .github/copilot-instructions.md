@@ -16,31 +16,28 @@ Prerequisites for the installer are macOS, Git, and `curl`.
 - Trust and apply a local checkout:
   `mise trust . && mise -C . bootstrap dotfiles apply --yes`
 
-The installer clones the repository into `${DOTFILES_DIR:-$HOME/.dotfiles}` if needed, installs mise, bootstraps `config/mise/config.toml`, then applies the dotfiles mapping.
+The installer clones the repository into `${DOTFILES_DIR:-$HOME/.dotfiles}` if needed, initializes Git submodules, installs mise, bootstraps `config/mise/config.toml`, then applies the dotfiles mapping.
 
 The active mappings are:
 
 - `config/*` maps to `~/.config/*`
 - `home/.??*` maps to hidden entries under `~/.??*`
+- `skills` is a Git submodule mapped to `~/.agents/skills`
 
 Do not assume files under `config/` are self-contained home directories; the mise dotfiles bootstrap creates the links or copies they apply to.
 
 ## Validation and formatting
 
-There is no application build or general test framework in this repository. A focused installer dry-run regression test is available.
+There is no application build or general test framework in this repository.
 
 - Check installer shell syntax: `bash -n install.sh`
-- Lint installer and dry-run test shell code: `shellcheck install.sh tests/install-dry-run.sh`
-- Test dry-run behavior without making system changes: `bash tests/install-dry-run.sh`
-- Test configurable Zsh completion generators: `zsh tests/zsh-completions.zsh`
-- Test Zsh plugin loading: `zsh tests/zsh-plugins.zsh`
+- Lint installer shell code: `shellcheck install.sh`
 - Check Zsh syntax: `zsh -n home/.zshenv config/zsh/.zprofile config/zsh/.zshrc config/zsh/*.zsh`
-- Check test syntax: `bash -n tests/install-dry-run.sh && zsh -n tests/zsh-completions.zsh && zsh -n tests/zsh-plugins.zsh`
 - Check all Lua formatting: `stylua --check config/nvim`
 - Format all Lua: `stylua config/nvim`
 - Check one Lua file: `stylua --check config/nvim/lua/plugins/lsp.lua`
-- Check shell formatting with the repository's two-space style: `shfmt -i 2 -d install.sh tests/install-dry-run.sh tests/zsh-completions.zsh config/zsh/*.zsh config/zsh/.zprofile config/zsh/.zshrc home/.zshenv`
-- Format shell files with two-space indentation: `shfmt -i 2 -w install.sh tests/install-dry-run.sh tests/zsh-completions.zsh config/zsh/*.zsh config/zsh/.zprofile config/zsh/.zshrc home/.zshenv`
+- Check shell formatting with the repository's two-space style: `shfmt -i 2 -d install.sh config/zsh/*.zsh config/zsh/.zprofile config/zsh/.zshrc home/.zshenv`
+- Format shell files with two-space indentation: `shfmt -i 2 -w install.sh config/zsh/*.zsh config/zsh/.zprofile config/zsh/.zshrc home/.zshenv`
 
 For a changed shell file, prefer the focused `zsh -n`/`shfmt -d`/`shellcheck` command over running the whole file set. The repository has no separate unit-test command or single-test runner.
 

@@ -29,7 +29,7 @@ Set `DOTFILES_DIR` to use a different installation directory. When the script is
 DOTFILES_DIR="$HOME/my-dotfiles" ./install.sh --dry-run
 ```
 
-The installer checks for Git and `curl`, installs mise if needed, runs bootstrap with the repository's mise configuration, then trusts the repository and applies the dotfiles mapping. Review your local mise settings before running it: some mise operations may automatically remove older tool versions.
+The installer checks for Git and `curl`, initializes submodules, installs mise if needed, runs bootstrap with the repository's mise configuration, then trusts the repository and applies the dotfiles mapping. Review your local mise settings before running it: some mise operations may automatically remove older tool versions.
 
 ### Deployment and Updates
 
@@ -39,10 +39,14 @@ The root [mise.toml](mise.toml) defines these deployment mappings:
 | --- | --- |
 | `config/*` | `~/.config/*` |
 | `home/.??*` | Corresponding hidden entries in the home directory |
+| `skills` (Git submodule) | `~/.agents/skills` |
 
-After changing the configuration, reapply only the dotfiles mappings:
+The [skills](https://github.com/n1cetomee7you/skills) submodule is linked as the entire `~/.agents/skills` directory. Back up or move any existing directory at that path before applying the mapping; it will not be merged with the submodule. Other entries under `~/.agents` are not part of this mapping.
+
+After cloning or updating the repository, initialize submodules before reapplying the dotfiles mappings:
 
 ```bash
+git submodule update --init --recursive
 mise trust .
 mise -C . bootstrap dotfiles apply --yes
 ```
@@ -170,6 +174,20 @@ Git mappings become available after gitsigns attaches to the buffer:
 - When installed, mise, fzf, zoxide, and Starship are initialized. fzf uses fd to search hidden files while excluding `.git`; zoxide is integrated as `cd`.
 - `vi` and `vim` are aliases for `nvim`. Starship uses the Catppuccin Frappé palette and displays the directory, Git status, language versions, Docker context, and time, among other information.
 
+Common aliases in [aliases.zsh](config/zsh/aliases.zsh):
+
+| Alias | Command |
+| --- | --- |
+| `ls` / `ll` / `la` / `lt` | `eza` / long listing with Git status / all entries / tree view |
+| `cat` | `bat --paging=never` |
+| `..` / `...` / `....` | Move up one / two / three directories |
+| `g` / `gs` / `ga` | Git / status / add |
+| `gd` / `gds` | Git diff / staged diff |
+| `gc` / `gco` / `gb` | Git commit / checkout / branch |
+| `gl` / `gp` / `gpl` | Git graph log / push / fast-forward-only pull |
+
+The `eza` and `bat` aliases are always enabled and require those tools on PATH.
+
 ## Terminals and Zed
 
 - [Ghostty](config/ghostty/config): Catppuccin light/dark themes, transparent blurred background, Zsh integration, copy on selection, and command-completion notifications. `Cmd+\` splits right; `Cmd+Shift+\` splits down.
@@ -193,13 +211,9 @@ Run these focused checks from the repository root:
 
 ```bash
 bash -n install.sh
-shellcheck install.sh tests/install-dry-run.sh
-bash tests/install-dry-run.sh
-zsh tests/zsh-completions.zsh
-zsh tests/zsh-plugins.zsh
-stylua --check config/nvim tests/nvim-config.lua tests/nvim-oxfmt.lua
-nvim --headless -u NONE -l tests/nvim-config.lua
-nvim --headless -u NONE -l tests/nvim-oxfmt.lua
+shellcheck install.sh
+zsh -n home/.zshenv config/zsh/.zprofile config/zsh/.zshrc config/zsh/*.zsh
+stylua --check config/nvim
 ```
 
-The Oxfmt integration test uses a mock formatter and requires the Conform plugin to be installed; it does not validate the local Oxfmt binary. Other checks also require their respective tools.
+These checks require the corresponding tools to be installed.

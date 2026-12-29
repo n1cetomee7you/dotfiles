@@ -1,3 +1,4 @@
 [dotfiles]
 "~/.config/*" = "config/*"
 "~/.??*" = "home/.??*"
+"~/.agents/skills" = "skills"

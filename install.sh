@@ -104,6 +104,14 @@ else
   git clone "${REPO}" "${DOTFILES_DIR}"
 fi
 
+log INFO "Initializing submodules"
+
+if "$DRY_RUN"; then
+  log DRY-RUN "Would initialize Git submodules in ${DOTFILES_DIR}."
+else
+  git -C "${DOTFILES_DIR}" submodule update --init --recursive
+fi
+
 log INFO "Checking mise"
 
 export PATH="${HOME}/.local/bin:$PATH"

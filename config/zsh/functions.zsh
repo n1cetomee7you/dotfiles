@@ -21,7 +21,7 @@ _zplug() {
       found=1
 
       name="${plugin:t}"
-      echo "Updating plugin: ${name}..."
+      echo "Updating plugin: ${name} ..."
 
       if git -C "${plugin}" pull --quiet --ff-only --recurse-submodules; then
         echo "Plugin updated: ${name}"
@@ -46,7 +46,7 @@ _zplug() {
     mkdir -p "${ZPLUGDIR}" || return 1
 
     if [[ ! -d "${dest}" ]]; then
-      echo "Downloading plugin $name..."
+      echo "Downloading plugin $name ..."
       if git clone --quiet --depth 1 "${repo}" "${dest}"; then
         echo "Plugin installed: ${name}"
       else

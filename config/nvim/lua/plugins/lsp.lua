@@ -26,6 +26,9 @@ return {
         "bashls",
         "html",
         "cssls",
+        "gopls",
+        "rust_analyzer",
+        "jdtls",
       },
       automatic_enable = true,
     },
@@ -58,6 +61,25 @@ return {
             },
           },
         },
+      })
+
+      vim.lsp.config("ts_ls", {
+        root_dir = function(bufnr, on_dir)
+          local root = vim.fs.root(bufnr, {
+            {
+              "package-lock.json",
+              "yarn.lock",
+              "pnpm-lock.yaml",
+              "bun.lockb",
+              "bun.lock",
+              "deno.json",
+              "deno.jsonc",
+              "deno.lock",
+            },
+            { ".git" },
+          })
+          on_dir(root or vim.fn.getcwd())
+        end,
       })
 
       vim.diagnostic.config({

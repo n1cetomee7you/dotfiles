@@ -33,8 +33,9 @@ There is no application build or general test framework in this repository. A fo
 - Lint installer and dry-run test shell code: `shellcheck install.sh tests/install-dry-run.sh`
 - Test dry-run behavior without making system changes: `bash tests/install-dry-run.sh`
 - Test configurable Zsh completion generators: `zsh tests/zsh-completions.zsh`
+- Test Zsh plugin loading: `zsh tests/zsh-plugins.zsh`
 - Check Zsh syntax: `zsh -n home/.zshenv config/zsh/.zprofile config/zsh/.zshrc config/zsh/*.zsh`
-- Check test syntax: `bash -n tests/install-dry-run.sh && zsh -n tests/zsh-completions.zsh`
+- Check test syntax: `bash -n tests/install-dry-run.sh && zsh -n tests/zsh-completions.zsh && zsh -n tests/zsh-plugins.zsh`
 - Check all Lua formatting: `stylua --check config/nvim`
 - Format all Lua: `stylua config/nvim`
 - Check one Lua file: `stylua --check config/nvim/lua/plugins/lsp.lua`
@@ -65,7 +66,7 @@ For a changed shell file, prefer the focused `zsh -n`/`shfmt -d`/`shellcheck` co
 - Keep shared Neovim startup behavior in `lua/config/*.lua`; options, keymaps, autocmds, and lazy.nvim setup belong in their existing modules.
 - Neovim keymaps use a local `map()` helper in `config.keymaps`, silently setting defaults and adding descriptions. LSP and plugin keymaps add descriptions and use buffer-scoped mappings where attachment is relevant.
 - Lua augroups are created with `{ clear = true }`. Keep highlight, cursor restoration, close-window, auto-write, LSP, and Treesitter behavior in autocmd blocks in the existing modules.
-- Formatting is configured per file type by conform.nvim and defaults to formatting on save. Lua uses Stylua, shell uses shfmt, Python uses Ruff, and web/JSON/YAML/Markdown formats prefer prettierd before prettier.
+- Formatting is configured per file type by conform.nvim and defaults to formatting on save. Lua uses Stylua, shell uses shfmt, Python uses Ruff, and web/JSON/YAML/Markdown formats use Oxfmt.
 - Zsh startup is split deliberately: environment variables and PATH belong in `home/.zshenv`, Homebrew setup in `.zprofile`, interactive behavior and integrations in `.zshrc`, and reusable helpers in `functions.zsh`. Keep static completions under `config/zsh/tabtab`; put generated completions and the completion dump under `$XDG_CACHE_HOME/zsh`.
 - Preserve strict shell behavior in `install.sh`; add no `sudo`, unrelated package managers, or machine-wide side effects outside the existing mise bootstrap flow.
 - Do not commit generated Zsh caches/history/sessions or Zed prompt/session data. The repository already excludes these paths in `.gitignore`.

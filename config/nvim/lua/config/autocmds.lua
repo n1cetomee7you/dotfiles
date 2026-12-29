@@ -43,8 +43,11 @@ autocmd("FileType", {
 autocmd("FocusLost", {
   group = augroup("auto-write", { clear = true }),
   callback = function()
-    if vim.bo.modified and not vim.bo.readonly and vim.fn.expand("%") ~= "" then
-      vim.cmd("silent! write")
+    if vim.bo.modified and not vim.bo.readonly and vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
+      local ok, err = pcall(vim.cmd.write)
+      if not ok then
+        vim.notify("Auto-save failed: " .. tostring(err), vim.log.levels.ERROR)
+      end
     end
   end,
   desc = "Write modified buffers when losing focus",

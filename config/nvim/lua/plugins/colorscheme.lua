@@ -29,7 +29,6 @@ return {
         nvimtree = true,
         treesitter = true,
         telescope = true,
-        lualine = true,
         lsp_trouble = true,
         which_key = true,
         indent_blankline = {

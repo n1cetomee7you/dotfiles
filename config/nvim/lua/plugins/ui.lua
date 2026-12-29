@@ -75,7 +75,7 @@ return {
     },
     opts = {
       options = {
-        theme = "catppuccin",
+        theme = "catppuccin-nvim",
         globalstatus = true,
         disabled_filetypes = {
           statusline = {

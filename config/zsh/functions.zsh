@@ -56,7 +56,7 @@ _zplug() {
       fi
     fi
 
-    if [[ -d "${dest}/src" ]]; then
+    if [[ "${name}" == "zsh-completions" && -d "${dest}/src" ]]; then
       fpath=("${dest}/src" "${fpath[@]}")
       return 0
     fi
@@ -70,7 +70,12 @@ _zplug() {
       fi
     done
 
-    echo "Warning: Could not find plugin file in ${dest}"
+    if [[ -d "${dest}/src" ]]; then
+      fpath=("${dest}/src" "${fpath[@]}")
+      return 0
+    fi
+
+    echo "Warning: Could not find plugin file in ${dest}" >&2
     return 1
     ;;
   esac
